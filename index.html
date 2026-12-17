@@ -282,17 +282,12 @@
       <tr>
         <th>배달 주소<span class="req">*</span></th>
         <td>
-          <div class="btn-grid-2">
-            <button type="button" class="addr-btn" onclick="openPostcode()">🔍 카카오 주소검색</button>
-            <button type="button" class="addr-btn gps" onclick="getGpsLocation()">📍 내 위치(GPS)</button>
-          </div>
           <div id="postcodeBox">
             <button type="button" class="postcode-close" onclick="closePostcode()">주소 검색 닫기 ✕</button>
             <div id="postcodeWrap" style="width:100%;height:300px;"></div>
           </div>
-          <input type="text" id="addrMain" class="mt-8" placeholder="주소 검색 또는 GPS 버튼을 눌러주세요" />
+          <input type="text" id="addrMain" class="mt-8" placeholder="위 검색창에서 주소를 검색해 주세요" onclick="if(document.getElementById('postcodeBox').style.display==='none') openPostcode();" />
           <input type="text" id="addrDetail" class="mt-8" placeholder="상세 주소 (마을회관, 창고, 지번 등)" />
-          <div class="gps-note" id="gpsNote"></div>
         </td>
       </tr>
       <tr>
@@ -374,8 +369,6 @@
       new daum.Postcode({
         oncomplete: function(data) {
           document.getElementById('addrMain').value = data.roadAddress || data.jibunAddress || data.address;
-          gpsMapLink = '';
-          document.getElementById('gpsNote').textContent = '';
           box.style.display = 'none';
           document.getElementById('addrDetail').focus();
         },
@@ -390,37 +383,6 @@
 
     function closePostcode() {
       document.getElementById('postcodeBox').style.display = 'none';
-    }
-
-    function getGpsLocation() {
-      const note = document.getElementById('gpsNote');
-      if (!navigator.geolocation) {
-        alert('이 기기에서는 GPS 위치 확인이 지원되지 않습니다.');
-        return;
-      }
-      note.textContent = '현재 위치를 찾는 중...';
-      navigator.geolocation.getCurrentPosition(async (pos) => {
-        const lat = pos.coords.latitude.toFixed(6);
-        const lng = pos.coords.longitude.toFixed(6);
-        gpsMapLink = `https://map.kakao.com/link/map/배달위치,${lat},${lng}`;
-        note.innerHTML = `📍 GPS 좌표 확인됨 (<a href="${gpsMapLink}" target="_blank">카카오맵에서 보기</a>)`;
-        try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ko`);
-          const data = await res.json();
-          if (data && data.display_name) {
-            const addr = data.address || {};
-            const shortAddr = [addr.province || addr.state, addr.city || addr.county, addr.town || addr.village || addr.suburb, addr.road, addr.house_number].filter(Boolean).join(' ');
-            document.getElementById('addrMain').value = shortAddr || data.display_name;
-          }
-        } catch (e) {
-          if (!document.getElementById('addrMain').value) {
-            document.getElementById('addrMain').value = `GPS 위치 (${lat}, ${lng})`;
-          }
-        }
-      }, () => {
-        note.textContent = '';
-        alert('위치 권한이 허용되지 않았거나 위치를 가져올 수 없습니다. 카카오 주소검색을 이용해 주세요.');
-      }, { enableHighAccuracy: true, timeout: 10000 });
     }
 
     function submitOrder() {
