@@ -254,25 +254,23 @@
         <td>
           <div class="btn-grid-2" id="fuelBtns">
             <button type="button" class="choice-btn active" data-val="경유">경유</button>
-            <button type="button" class="choice-btn" data-val="등유">등유</button>
-          </div>
-          <div class="btn-grid-2 mt-8" id="taxBtns">
-            <button type="button" class="choice-btn sub active" data-val="과세">과세</button>
-            <button type="button" class="choice-btn sub" data-val="면세">면세</button>
+            <button type="button" class="choice-btn" data-val="등유(난방유)">등유(난방유)</button>
           </div>
         </td>
       </tr>
       <tr>
         <th>수량<span class="req">*</span></th>
         <td>
-          <div class="btn-grid-2" id="qtyTypeBtns">
+          <div class="btn-grid-3" id="qtyTypeBtns">
             <button type="button" class="choice-btn sub active" data-unit="리터(ℓ)">리터(ℓ)</button>
             <button type="button" class="choice-btn sub" data-unit="금액(원)">금액(원)</button>
+            <button type="button" class="choice-btn sub" data-unit="가득">가득</button>
           </div>
-          <div class="row-flex mt-8">
-            <input type="number" id="qtyInput" inputmode="numeric" placeholder="예: 200" />
+          <div class="row-flex mt-8" id="qtyInputRow">
+            <input type="number" id="qtyInput" inputmode="numeric" placeholder="최소 200 이상 입력" />
             <span class="unit-badge" id="qtyUnitLabel">리터(ℓ)</span>
           </div>
+          <div style="margin-top:6px;font-size:12px;color:#627068;">※ 최소 배달수량 200리터 이상</div>
         </td>
       </tr>
       <tr>
@@ -332,7 +330,6 @@
 
   <script>
     let fuel = '경유';
-    let tax = '과세';
     let qtyUnit = '리터(ℓ)';
     let timePref = '오늘 바로';
     let gpsMapLink = '';
@@ -350,11 +347,16 @@
     }
 
     bindGroup('fuelBtns', 'val', (v) => fuel = v);
-    bindGroup('taxBtns', 'val', (v) => tax = v);
     bindGroup('qtyTypeBtns', 'unit', (v) => {
       qtyUnit = v;
-      document.getElementById('qtyUnitLabel').textContent = v;
-      document.getElementById('qtyInput').placeholder = v === '리터(ℓ)' ? '예: 200' : '예: 300000';
+      const row = document.getElementById('qtyInputRow');
+      if (v === '가득') {
+        row.style.display = 'none';
+      } else {
+        row.style.display = 'flex';
+        document.getElementById('qtyUnitLabel').textContent = v;
+        document.getElementById('qtyInput').placeholder = v === '리터(ℓ)' ? '최소 200 이상 입력' : '예: 300000';
+      }
     });
     bindGroup('timeBtns', 'val', (v) => timePref = v);
 
@@ -418,16 +420,18 @@
       const timeCustom = document.getElementById('timeCustom').value.trim();
       const memo = document.getElementById('memoInput').value.trim();
 
-      if (!qty) return alert('수량(리터 또는 금액)을 입력해 주세요.');
+      if (qtyUnit !== '가득' && !qty) return alert('수량(리터 또는 금액)을 입력해 주세요.');
+      if (qtyUnit === '리터(ℓ)' && Number(qty) < 200) return alert('최소 배달수량은 200리터 이상입니다.');
       if (!addrMain) return alert('배달 주소를 입력하거나 검색해 주세요.');
       if (!phone) return alert('연락처를 입력해 주세요.');
 
       const fullAddr = [addrMain, addrDetail].filter(Boolean).join(' ');
       const finalTime = timeCustom || timePref;
+      const qtyText = qtyUnit === '가득' ? '가득' : `${Number(qty).toLocaleString()} ${qtyUnit}`;
       const lines = [
         '[한마음주유소 배달 주문]',
-        `• 유종: ${fuel} (${tax})`,
-        `• 수량: ${Number(qty).toLocaleString()} ${qtyUnit}`,
+        `• 유종: ${fuel}`,
+        `• 수량: ${qtyText}`,
         `• 주소: ${fullAddr}`,
       ];
       if (gpsMapLink) lines.push(`• 지도: ${gpsMapLink}`);
