@@ -282,7 +282,7 @@
           </div>
           <div id="postcodeBox">
             <button type="button" class="postcode-close" onclick="closePostcode()">주소 검색 닫기 ✕</button>
-            <div id="postcodeWrap" style="width:100%;height:340px;"></div>
+            <div id="postcodeWrap" style="width:100%;height:300px;"></div>
           </div>
           <input type="text" id="addrMain" class="mt-8" placeholder="주소 검색 또는 GPS 버튼을 눌러주세요" />
           <input type="text" id="addrDetail" class="mt-8" placeholder="상세 주소 (마을회관, 창고, 지번 등)" />
@@ -373,9 +373,13 @@
           document.getElementById('addrDetail').focus();
         },
         width: '100%',
-        height: '340px'
+        height: '300px'
       }).embed(wrap);
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      openPostcode();
+    });
 
     function closePostcode() {
       document.getElementById('postcodeBox').style.display = 'none';
