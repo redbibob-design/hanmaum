@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>한마음주유소 배달 주문서</title>
+  <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+  <style>
+    :root {
+      --green: #005f28;
+      --green-dark: #00471e;
+      --yellow: #ffd100;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --border: #dce3df;
+      --text: #1b2420;
+      --muted: #627068;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+    .header {
+      background: var(--green);
+      color: #fff;
+      padding: 18px 16px 16px;
+      border-bottom: 4px solid var(--yellow);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #d9efe1;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+    }
+    .form-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+    .form-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+    .form-table tr:last-child {
+      border-bottom: none;
+    }
+    .form-table th {
+      width: 92px;
+      background: #f8faf9;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      padding: 14px 10px 14px 14px;
+      vertical-align: top;
+      border-right: 1px solid var(--border);
+    }
+    .req {
+      color: #d93025;
+      margin-left: 2px;
+    }
+    .form-table td {
+      padding: 11px 12px;
+      vertical-align: middle;
+    }
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .choice-btn {
+      min-height: 44px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 6px;
+      transition: all 0.12s;
+    }
+    .choice-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .choice-btn.sub {
+      min-height: 38px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .mt-8 { margin-top: 8px; }
+    input[type="text"], input[type="tel"], input[type="number"], textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--green);
+    }
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .unit-badge {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      padding-right: 4px;
+    }
+    .addr-btn {
+      min-height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--green);
+      background: #eef7f1;
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 10px;
+    }
+    .addr-btn.gps {
+      border-color: #2b6cb0;
+      background: #ebf4ff;
+      color: #1a4971;
+    }
+    #postcodeBox {
+      display: none;
+      margin-top: 8px;
+      border: 1.5px solid var(--green);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      background: #fff;
+    }
+    .postcode-close {
+      width: 100%;
+      padding: 8px;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gps-note {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #1a4971;
+      word-break: break-all;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 14px;
+      min-height: 52px;
+      border: none;
+      border-radius: 14px;
+      background: var(--green);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 95, 40, 0.22);
+    }
+    .submit-btn:active {
+      background: var(--green-dark);
+    }
+    .tel-link {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+    }
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--green);
+    }
+    .preview-box {
+      background: #f6f8f7;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>⛽ 한마음주유소 배달 주문서</h1>
+    <p>경남 밀양시 상남면 상남로 514 · ☎ 055-353-2087</p>
+  </div>
+
+  <div class="wrap">
+    <table class="form-table">
+      <tr>
+        <th>유종<span class="req">*</span></th>
+        <td>
+          <div class="btn-grid-2" id="fuelBtns">
+            <button type="button" class="choice-btn active" data-val="경유">경유</button>
+            <button type="button" class="choice-btn" data-val="등유">등유</button>
+          </div>
+          <div class="btn-grid-2 mt-8" id="taxBtns">
+            <button type="button" class="choice-btn sub active" data-val="과세">과세</button>
+            <button type="button" class="choice-btn sub" data-val="면세">면세</button>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <th>수량<span class="req">*</span></th>
+        <td>
+          <div class="btn-grid-2" id="qtyTypeBtns">
+            <button type="button" class="choice-btn sub active" data-unit="리터(ℓ)">리터(ℓ)</button>
+            <button type="button" class="choice-btn sub" data-unit="금액(원)">금액(원)</button>
+          </div>
+          <div class="row-flex mt-8">
+            <input type="number" id="qtyInput" inputmode="numeric" placeholder="예: 200" />
+            <span class="unit-badge" id="qtyUnitLabel">리터(ℓ)</span>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <th>배달 주소<span class="req">*</span></th>
+        <td>
+          <div class="btn-grid-2">
+            <button type="button" class="addr-btn" onclick="openPostcode()">🔍 카카오 주소검색</button>
+            <button type="button" class="addr-btn gps" onclick="getGpsLocation()">📍 내 위치(GPS)</button>
+          </div>
+          <div id="postcodeBox">
+            <button type="button" class="postcode-close" onclick="closePostcode()">주소 검색 닫기 ✕</button>
+            <div id="postcodeWrap" style="width:100%;height:340px;"></div>
+          </div>
+          <input type="text" id="addrMain" class="mt-8" placeholder="주소 검색 또는 GPS 버튼을 눌러주세요" />
+          <input type="text" id="addrDetail" class="mt-8" placeholder="상세 주소 (마을회관, 창고, 지번 등)" />
+          <div class="gps-note" id="gpsNote"></div>
+        </td>
+      </tr>
+      <tr>
+        <th>연락처<span class="req">*</span></th>
+        <td>
+          <input type="tel" id="phoneInput" inputmode="tel" placeholder="010-0000-0000" />
+        </td>
+      </tr>
+      <tr>
+        <th>희망 시간</th>
+        <td>
+          <div class="btn-grid-3" id="timeBtns">
+            <button type="button" class="choice-btn sub active" data-val="오늘 바로">오늘 바로</button>
+            <button type="button" class="choice-btn sub" data-val="오전 중">오전 중</button>
+            <button type="button" class="choice-btn sub" data-val="오후 중">오후 중</button>
+          </div>
+          <input type="text" id="timeCustom" class="mt-8" placeholder="직접 입력 (예: 내일 오전 9시)" />
+        </td>
+      </tr>
+      <tr>
+        <th>요청사항</th>
+        <td>
+          <input type="text" id="memoInput" placeholder="예: 도착 전 전화 주세요" />
+        </td>
+      </tr>
+    </table>
+
+    <button type="button" class="submit-btn" onclick="submitOrder()">주문서 정리해서 보내기</button>
+    <a class="tel-link" href="tel:055-353-2087">급한 주문은 바로 전화하기 (055-353-2087)</a>
+  </div>
+
+  <div class="modal-bg" id="resultModal">
+    <div class="modal">
+      <h2>✅ 주문서 작성 완료</h2>
+      <div class="preview-box" id="orderPreview"></div>
+      <button type="button" class="submit-btn" style="margin-top:0" onclick="copyOrderText()">주문 내용 복사하기</button>
+      <p style="font-size:12px;color:#627068;margin:8px 0 0;text-align:center;">복사 후 카카오톡 채널 채팅창에 붙여넣기 해서 전송해 주세요!</p>
+      <button type="button" class="choice-btn sub mt-8" style="width:100%" onclick="document.getElementById('resultModal').classList.remove('open')">닫기</button>
+    </div>
+  </div>
+
+  <script>
+    let fuel = '경유';
+    let tax = '과세';
+    let qtyUnit = '리터(ℓ)';
+    let timePref = '오늘 바로';
+    let gpsMapLink = '';
+    let generatedText = '';
+
+    function bindGroup(id, attr, cb) {
+      const el = document.getElementById(id);
+      el.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        el.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        cb(btn.dataset[attr]);
+      });
+    }
+
+    bindGroup('fuelBtns', 'val', (v) => fuel = v);
+    bindGroup('taxBtns', 'val', (v) => tax = v);
+    bindGroup('qtyTypeBtns', 'unit', (v) => {
+      qtyUnit = v;
+      document.getElementById('qtyUnitLabel').textContent = v;
+      document.getElementById('qtyInput').placeholder = v === '리터(ℓ)' ? '예: 200' : '예: 300000';
+    });
+    bindGroup('timeBtns', 'val', (v) => timePref = v);
+
+    function openPostcode() {
+      const box = document.getElementById('postcodeBox');
+      const wrap = document.getElementById('postcodeWrap');
+      box.style.display = 'block';
+      new daum.Postcode({
+        oncomplete: function(data) {
+          document.getElementById('addrMain').value = data.roadAddress || data.jibunAddress || data.address;
+          gpsMapLink = '';
+          document.getElementById('gpsNote').textContent = '';
+          box.style.display = 'none';
+          document.getElementById('addrDetail').focus();
+        },
+        width: '100%',
+        height: '340px'
+      }).embed(wrap);
+    }
+
+    function closePostcode() {
+      document.getElementById('postcodeBox').style.display = 'none';
+    }
+
+    function getGpsLocation() {
+      const note = document.getElementById('gpsNote');
+      if (!navigator.geolocation) {
+        alert('이 기기에서는 GPS 위치 확인이 지원되지 않습니다.');
+        return;
+      }
+      note.textContent = '현재 위치를 찾는 중...';
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        gpsMapLink = `https://map.kakao.com/link/map/배달위치,${lat},${lng}`;
+        note.innerHTML = `📍 GPS 좌표 확인됨 (<a href="${gpsMapLink}" target="_blank">카카오맵에서 보기</a>)`;
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ko`);
+          const data = await res.json();
+          if (data && data.display_name) {
+            const addr = data.address || {};
+            const shortAddr = [addr.province || addr.state, addr.city || addr.county, addr.town || addr.village || addr.suburb, addr.road, addr.house_number].filter(Boolean).join(' ');
+            document.getElementById('addrMain').value = shortAddr || data.display_name;
+          }
+        } catch (e) {
+          if (!document.getElementById('addrMain').value) {
+            document.getElementById('addrMain').value = `GPS 위치 (${lat}, ${lng})`;
+          }
+        }
+      }, () => {
+        note.textContent = '';
+        alert('위치 권한이 허용되지 않았거나 위치를 가져올 수 없습니다. 카카오 주소검색을 이용해 주세요.');
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    function submitOrder() {
+      const qty = document.getElementById('qtyInput').value.trim();
+      const addrMain = document.getElementById('addrMain').value.trim();
+      const addrDetail = document.getElementById('addrDetail').value.trim();
+      const phone = document.getElementById('phoneInput').value.trim();
+      const timeCustom = document.getElementById('timeCustom').value.trim();
+      const memo = document.getElementById('memoInput').value.trim();
+
+      if (!qty) return alert('수량(리터 또는 금액)을 입력해 주세요.');
+      if (!addrMain) return alert('배달 주소를 입력하거나 검색해 주세요.');
+      if (!phone) return alert('연락처를 입력해 주세요.');
+
+      const fullAddr = [addrMain, addrDetail].filter(Boolean).join(' ');
+      const finalTime = timeCustom || timePref;
+      const lines = [
+        '[한마음주유소 배달 주문]',
+        `• 유종: ${fuel} (${tax})`,
+        `• 수량: ${Number(qty).toLocaleString()} ${qtyUnit}`,
+        `• 주소: ${fullAddr}`,
+      ];
+      if (gpsMapLink) lines.push(`• 지도: ${gpsMapLink}`);
+      lines.push(`• 연락처: ${phone}`);
+      lines.push(`• 희망시간: ${finalTime}`);
+      if (memo) lines.push(`• 요청사항: ${memo}`);
+
+      generatedText = lines.join('\n');
+      document.getElementById('orderPreview').textContent = generatedText;
+      document.getElementById('resultModal').classList.add('open');
+    }
+
+    function copyOrderText() {
+      navigator.clipboard.writeText(generatedText).then(() => {
+        alert('복사되었습니다! 카카오톡 채팅창에 붙여넣어 보내 주세요.');
+      }).catch(() => {
+        alert('위 내용을 길게 눌러 복사한 뒤 채팅창에 보내 주세요.');
+      });
+    }
+  </script>
+</body>
+</html>
